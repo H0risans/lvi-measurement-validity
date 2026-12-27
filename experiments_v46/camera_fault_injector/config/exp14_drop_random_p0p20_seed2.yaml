@@ -1,0 +1,24 @@
+# N11 Stage 2 repeat — exp14, drop_random, p=0.20, seed 20260820 (different
+# fault realization than seed 20260819). Same dose, window, one factor changed
+# (seed only). For run-level uncertainty (B.4).
+mode: drop_random
+input_topic: /alphasense/cam0/image_raw
+output_topic: /fault_injector/image_raw
+
+start_time_s: 30.0
+end_time_s: 45.0
+magnitude_ms: 0.0
+burst_length_frames: 0
+drop_probability: 0.20
+seed: 20260820
+drift_hold_after_end: true
+delay_clock: ros
+preserve_order: true
+timer_period_ms: 1.0
+subscriber_queue_size: 200
+publisher_queue_size: 200
+log_every_n: 200
+
+fault_log_enable: false
+fault_log_path: fault_events.csv
+fault_log_flush_every: 50

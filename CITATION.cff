@@ -1,31 +1,21 @@
 cff-version: 1.2.0
-message: "If you use this repository, please cite the archived release and the accompanying manuscript."
-title: "lvi-measurement-validity 0.3.2-w4c: measurement-validity assessment and output hold for tightly coupled LiDAR-visual-inertial odometry"
-type: software
+message: "If you use this software or derived dataset, please cite it as below."
+title: "Silent Coherent Bias Beyond Frame-Level Gating in Tightly Coupled LiDAR-Visual-Inertial Odometry (Code and Supplementary Data S1)"
+version: "v4.6"
+date-released: "2026-12-27"
+doi: "10.5281/zenodo.24412390"
+url: "https://github.com/H0risans/lvi-measurement-validity"
+repository-code: "https://github.com/H0risans/lvi-measurement-validity"
+license: MIT
 authors:
   - family-names: "Cai"
     given-names: "Zihao"
-    affiliation: "Internet of Vehicles Laboratory, College of Information and Communication Engineering, Harbin Engineering University"
-version: "0.3.2-w4c"
-date-released: "2026-11-21"
-license: "MIT"
-doi: "10.5281/zenodo.24412391"
-identifiers:
-  - type: doi
-    value: "10.5281/zenodo.24412391"
-    description: "Version DOI for v0.3.2-w4c (concept DOI: 10.5281/zenodo.24412390)"
-repository-code: "https://github.com/H0risans/lvi-measurement-validity"
-url: "https://doi.org/10.5281/zenodo.24412391"
-abstract: >-
-  Research code and derived data for event-level fault injection, processing-exposure
-  verification, measurement-validity assessment, and output-hold supervision in
-  tightly coupled LiDAR-visual-inertial odometry. The release accompanies the
-  manuscript "When Is a Visual Measurement Still Valid? Event-Level Injection and
-  Output Hold in Tightly Coupled LiDAR-Visual-Inertial Odometry".
+    orcid: "https://orcid.org/0009-0004-2361-9241"
+    affiliation: "Internet of Vehicles Laboratory, College of Information and Communication Engineering, Harbin Engineering University, Harbin 150001, China"
 keywords:
-  - measurement validity
-  - fault injection
-  - measurement traceability
   - LiDAR-visual-inertial odometry
-  - pose error
+  - FAST-LIVO2
+  - frame-level gating
+  - coherent bias
+  - measurement integrity
   - output hold

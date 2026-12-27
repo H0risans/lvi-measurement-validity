@@ -1,117 +1,46 @@
 # lvi-measurement-validity
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24412391.svg)](https://doi.org/10.5281/zenodo.24412391)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24412390.svg)](https://doi.org/10.5281/zenodo.24412390)
 
-Research code and derived data for **measurement-validity assessment** in tightly coupled LiDAR–visual–inertial odometry (LIVO). The repository accompanies the manuscript:
+Research code, perturbation-injection harness, derived tables (**Supplementary Data S1**), and figure-generation scripts accompanying the *Measurement* (Elsevier) manuscript:
 
-> *When Is a Visual Measurement Still Valid? Event-Level Injection and Output Hold in Tightly Coupled LiDAR–Visual–Inertial Odometry*
+> **Silent Coherent Bias Beyond Frame-Level Gating in Tightly Coupled LiDAR–Visual–Inertial Odometry**  
+> Zihao Cai — Internet of Vehicles Laboratory, Harbin Engineering University (Release `v4.6`)
 
-It contains the external supervisor (`safety_core` + `safety_ros`), the injection/exposure/evaluation tooling, Level-A adapters for FAST-LIVO2, R3LIVE and LVI-SAM, the W16 reliability state machine, and the derived tables/figures used by the paper.
+## Key Contributions & Release `v4.6` Scope
 
-The supervisor only observes ROS topics. It never writes back into the estimator, never changes W16 thresholds, and never broadcasts TF. `hold_output` is disabled by default.
+This repository implements an event-level stimulus–response metrological protocol for **FAST-LIVO2** on HILTI22 indoor sequences (`exp14`, `exp15`, `exp18`), cleanly separating input-image modification, per-frame processing exposure ($\rho = 1$), and 6-DoF trajectory response:
 
-## What is here
+1. **Cadence Thinning & Incoherent/Photometric Nulls (Class B1–B10)**: Frame drops inflate 1 s RPE solely through missing-timestamp interpolation gaps, while nine incoherent/photometric degradation families plus a 0.5 Hz illumination-gradient control yield zero net pose drift via exposure absorption and built-in patch rejection.
+2. **Sub-Capture-Radius Coherent Geometric Warps (Class C1–C4)**: Temporally coherent 0.5 Hz geometric warps enter all 150 frames quietly without raising photometric residuals ($z_{\mathrm{photo}} = 0.29\text{–}0.55$, even against resampling-matched constant zoom) yet inject a phase-locked lateral oscillation (`0.80 mm` mean across 9 anchor runs; `8.5x` median separation in two-day interleaved `6 vs 8` replication, $p = 3.3 \times 10^{-4}$).
+3. **Cross-Modal Stiffness & Point-Sparsity Ablations**: Weakening LiDAR anchoring via covariance relaxation (`2.5x`, `5x`, `10x`) or physical point-cloud thinning (`25%`, `12.5%` density) monotonically amplifies the silent lateral bias up to `3.5x` (`2.6 mm`) and `3.1x` (`2.3 mm`) without drift, and `3.9x` (`2.9 mm`) at `10x` noise where cumulative APE drift emerges — while single-frame Mahalanobis $d^2$ remains `54–109` ($\ll 700$ rejection gate) and photometric residuals stay inverted (`AUROC 0.38–0.48`).
+4. **16-Monitor Detectability & Regime-I Output Hold**: Seven memoryless frame-level monitors remain near chance ($|\mathrm{AUROC} - 0.5| \le 0.10$); per-site $q_{95}$-calibrated 15 s rotational spectral whiteness retains `0.85` online RunMax-AUROC under nominal dense LiDAR (`5.4%` LORO FPR on seq. 14; `7.0%` on seq. 18), while decoupled fail-silent output hold caps sequence-15 outage error at `14.2 m` vs. `7.1 km` at CP6 (`5.7 m` vs. `69.2 km` at CP9).
 
-| Path | Content |
-|---|---|
-| `safety_core/` | Pure C++14 W16 state machine, `OutputGate`, `Supervisor`; no ROS dependency |
-| `safety_ros/` | ROS 1 Noetic `supervisor_node`, launch file, synthetic-bag test |
-| `adapters/r3live/` | R3LIVE launch/remap, runner, static checks |
-| `adapters/lvisam/` | LVI-SAM launch/config, point-cloud and IMU converters, OpenCV4 build patch |
-| `adapters/common/` | Degradation runner, dropout configs, summarizer |
-| `manifests/` | Per-system adapter manifests |
-| `data/w3/` | Three safety CSVs for the offline W16 equivalence check |
-| `data/content_replay/` | Eight content-replay runs: run metadata, event tables, safety CSVs, trajectories |
-| `data/hold/` | Six online output-hold runs and summary |
-| `data/degradation/` | W4c degradation summaries and dropout-chain evidence |
-| `data/paper/` | Paper-facing derived tables (content replay, hold, degradation) |
-| `figs/` | Final English SVG/PDF figures and their generator |
-| `docs/` | English experiment log (`docs/EXPERIMENTS.md`) and W0 baseline |
-| `evidence/` | W1–W4 evidence summaries and small test artifacts |
-| `MANIFEST.yaml` | Release/baseline/file hashes and P0 accounting |
-| `REPRODUCE.md` | Reproduction commands and expected numbers |
+## Repository Layout
 
-HILTI22 bags (multi-GB), upstream source trees, and built binaries are **not** redistributed.
+| Path | Description |
+| --- | --- |
+| `supplementary_data_s1/` | **Supplementary Tables S1–S3** (CSV & Markdown) and machine-readable derived JSON archives (`weak_lidar_full.json`, `fig8_fig9_data.json`, `interleaved_audit_summary.json`) |
+| `experiments_v46/camera_fault_injector/` | ROS 1 Noetic C++ image-perturbation injector node (`camera_fault_injector`), launch files, and YAML stimulus configs |
+| `experiments_v46/runners/` | Campaign runners for Class B/C sweeps, two-day interleaved replication (`interleaved/`), and weak-LiDAR covariance/sparsity ablations (`lidar_ablation/`, including `eval_weak_lidar_suite.py`) |
+| `figs_v46/` | Final `v4.6` publication vector PDFs (`Figure_1.pdf`–`Figure_10.pdf`) and Matplotlib generator scripts |
+| `safety_core/` | Pure C++14 decoupled availability state machine, `OutputGate`, and `Supervisor` (unit-tested, no ROS dependency) |
+| `safety_ros/` | ROS 1 Noetic `supervisor_node`, launch files, and synthetic-bag verification tests |
+| `adapters/`, `manifests/`, `data/`, `tools/`, `evidence/` | Archived `v0.3.2-w4c` supervisor adapters, offline W16 equivalence checks, content-replay and output-hold logs |
 
-## Quick start
+> **Dataset Notice**: Raw HILTI22 rosbags are publicly available from the HILTI SLAM Challenge and are **not** redistributed in this repository.
 
-Requirements: Ubuntu 20.04, CMake ≥ 3.16, a C++14 compiler, Python 3.8. ROS Noetic is optional for the core/offline check.
+## Quick Verification (Offline Core & Derived Tables)
 
 ```bash
-./build_clean.sh                 # safety_core + ctest
-./run_offline_smoke.sh           # core build + W3 replay, expects "W3 PASS"
+# 1. Build and run unit tests for the decoupled availability & output-hold core
+./build_clean.sh
+./run_offline_smoke.sh
+
+# 2. Inspect Supplementary Tables S1-S3 and derived JSON archives
+ls supplementary_data_s1/
 ```
 
-With ROS Noetic:
+## Archival & Citation
 
-```bash
-./build_clean.sh --with-ros      # catkin build of the supervisor node
-```
-
-The full experiment matrix requires the HILTI22 bags and the three estimator builds; see `REPRODUCE.md` and `DEPENDENCIES.md`.
-
-## Data and paper mapping
-
-`data/paper/` contains the derived values behind the paper's tables:
-
-- `content_replay_runs.csv` — eight full-frame replay runs (exp14/exp18 × 3 s/6 s × 2 repeats): APE, 1 s RPE, zero-distribution half-span, harm flag.
-- `hold_runs.csv` — six online output-hold runs: first UNKNOWN, published envelope, frozen fraction, internal/published final positions.
-- `degradation_runs.csv` — eleven W4c/adapter runs: state counts, first DEGRADED/UNKNOWN/OK-after, hold frames, hold displacement, raw/safety envelopes.
-
-`data/content_replay/<tag>/` holds the per-run `run.json`, `fault_events.csv`, `safety_risk.csv` and estimator trajectory. `data/degradation/<tag>/` holds the degradation JSON and logs; multi-GB raw topic bags are not included.
-
-The paper's data statement should point to the DOI below. The archived version of record is the Zenodo deposit of tag `v0.3.2-w4c`.
-
-## Archive and DOI
-
-- Version DOI (this release): https://doi.org/10.5281/zenodo.24412391
-- Concept DOI (all versions): https://doi.org/10.5281/zenodo.24412390
-- GitHub tag: `v0.3.2-w4c` (commit `9207c35`)
-
-The version DOI is fixed to the archived tag. Documentation on `main` may be updated after publication; the archived files are not modified.
-
-## Scope and limitations
-
-- The reported evidence covers one FAST-LIVO2 build for the main mechanism experiments, plus Level-A clean/degradation integrations for R3LIVE and LVI-SAM.
-- The three systems share the decision/abstention contract, **not** a verified cross-system mechanism. No cross-system accuracy comparison is made.
-- W4c has two repeats per arm. Hold displacement is reproducible; UNKNOWN duration and published envelope vary substantially between repeats. Do not report stable durations, effect sizes, or recovery benefits.
-- `lidar_p05`/`lidar_p50` in the examples are calibrated per system; the FAST-LIVO2 values are not transferable to R3LIVE/LVI-SAM.
-- The clean runs do not exercise UNKNOWN/hold; they only verify the Level-A chain.
-- The LVI-SAM patch is build-compatibility only and does not change the estimation method.
-
-## Reproduction
-
-See `REPRODUCE.md` for:
-
-1. core build and unit tests;
-2. ROS build and synthetic-bag test;
-3. W3 offline replay equivalence;
-4. W4a/W4b/W4c run commands and acceptance criteria;
-5. release checksums.
-
-Expected W3 result: `m12e1` 2480 rows / mismatch 0 / non-OK 2008; `m12c1` 2599 / 0 / 2318; `m12r1` 1336 / 0 / 0.
-
-## Citation
-
-If you use this software, please cite the archived release:
-
-Cai, Z. (2026). *lvi-measurement-validity 0.3.2-w4c: measurement-validity assessment and output hold for tightly coupled LiDAR–visual–inertial odometry* (Version 0.3.2-w4c) [Software]. Zenodo. https://doi.org/10.5281/zenodo.24412391
-
-```bibtex
-@software{cai2026lvi,
-  author    = {Cai, Zihao},
-  title     = {lvi-measurement-validity 0.3.2-w4c: measurement-validity assessment and output hold for tightly coupled LiDAR--visual--inertial odometry},
-  month     = nov,
-  year      = {2026},
-  publisher = {Zenodo},
-  version   = {0.3.2-w4c},
-  doi       = {10.5281/zenodo.24412391},
-  url       = {https://doi.org/10.5281/zenodo.24412391}
-}
-```
-
-Machine-readable metadata is in `CITATION.cff`.
-
-## License
-
-Original code and documentation are released under the MIT License (see `LICENSE`). The LVI-SAM OpenCV4/C++14 patch is a derivative of the upstream GPL-3.0 source and remains under GPL-3.0; see `NOTICE.md`. Upstream projects retain their own licenses.
+This repository is archived on Zenodo under Concept DOI **[10.5281/zenodo.24412390](https://doi.org/10.5281/zenodo.24412390)** (which automatically resolves to the latest release). See `CITATION.cff` for structured citation metadata.

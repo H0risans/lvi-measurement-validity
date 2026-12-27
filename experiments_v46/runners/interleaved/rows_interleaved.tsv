@@ -1,0 +1,9 @@
+# seq	kind	dose	rep	tag
+exp14	ctrl	0	r1	h_exp14_ctrl_aa_r1
+exp14	zosc	0.025	b4	h_exp14_zosc15_025_b4
+exp14	ctrl	0	r2	h_exp14_ctrl_aa_r2
+exp14	tosc	2	b4	h_exp14_tosc15_2_b4
+exp14	ctrl	0	r3	h_exp14_ctrl_aa_r3
+exp14	zosc	0.025	b5	h_exp14_zosc15_025_b5
+exp14	ctrl	0	r4	h_exp14_ctrl_aa_r4
+exp14	tosc	2	b5	h_exp14_tosc15_2_b5

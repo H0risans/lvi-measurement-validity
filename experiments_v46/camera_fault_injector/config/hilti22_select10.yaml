@@ -1,0 +1,31 @@
+mode: passthrough
+input_topic: /alphasense/cam0/image_raw
+output_topic: /fault_injector/image_raw
+
+# NEW-PROTOCOL bridge arm (see 环境与冻结记录 §3).
+# Same as hilti22_passthrough.yaml except for the two selection keys below: the raw
+# 40 Hz stream is decimated to 10 Hz HERE, upstream, before the estimator sees it.
+# Paired with preprocess.hilti_en: false in the estimator config, which disables the
+# estimator-internal 1/4 decimation that used to do this job downstream of injection.
+# No fault is applied in this arm: the bridge compares the two PROTOCOLS, not a fault.
+start_time_s: 0.0
+end_time_s: -1.0
+magnitude_ms: 0.0
+
+select_stride: 4
+select_phase: 0
+
+burst_length_frames: 0
+drop_probability: 0.0
+seed: 20260819
+drift_hold_after_end: true
+delay_clock: ros
+preserve_order: true
+timer_period_ms: 1.0
+subscriber_queue_size: 200
+publisher_queue_size: 200
+log_every_n: 200
+
+fault_log_enable: false
+fault_log_path: fault_events.csv
+fault_log_flush_every: 50

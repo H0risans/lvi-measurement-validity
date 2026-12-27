@@ -1,0 +1,27 @@
+mode: timestamp_step
+input_topic: /alphasense/cam0/image_raw
+output_topic: /fault_injector/image_raw
+
+# Zero-magnitude fault config for A4/Stage0 link-equivalence: runs the full
+# injector + fast_livo chain with the SAME fault machinery active (window check,
+# per-frame path, fault_events logging) but zero perturbation. Used to separate
+# "the chain itself" from "the injected fault" — if this differs from direct
+# baseline beyond normal repeat fluctuation, the link is not clean.
+start_time_s: 30.0
+end_time_s: 45.0
+magnitude_ms: 0.0
+
+burst_length_frames: 0
+drop_probability: 0.0
+seed: 20260819
+drift_hold_after_end: true
+delay_clock: ros
+preserve_order: true
+timer_period_ms: 1.0
+subscriber_queue_size: 200
+publisher_queue_size: 200
+log_every_n: 200
+
+fault_log_enable: false
+fault_log_path: fault_events.csv
+fault_log_flush_every: 50

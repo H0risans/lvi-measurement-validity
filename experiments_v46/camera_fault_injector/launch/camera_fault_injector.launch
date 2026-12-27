@@ -1,0 +1,15 @@
+<launch>
+  <arg name="config" default="$(find camera_fault_injector)/config/hilti22_timestamp_step.yaml"/>
+  <arg name="fault_log_enable" default="false"/>
+  <arg name="fault_log_path" default="$(find camera_fault_injector)/fault_events.csv"/>
+
+  <node pkg="camera_fault_injector"
+        type="camera_fault_injector_node"
+        name="camera_fault_injector"
+        output="screen"
+        required="true">
+    <rosparam command="load" file="$(arg config)"/>
+    <param name="fault_log_enable" value="$(arg fault_log_enable)"/>
+    <param name="fault_log_path" value="$(arg fault_log_path)"/>
+  </node>
+</launch>

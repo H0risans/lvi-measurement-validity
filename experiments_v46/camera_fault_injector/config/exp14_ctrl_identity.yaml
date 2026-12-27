@@ -1,0 +1,32 @@
+# V04b Layer1/2 matched no-op control: gain_global gain=1.0 over [30,32).
+# Literal `mode: passthrough` does NOT execute the whole-image statistics scan
+# (imageCallback default branch), so it is not a workload-matched control.
+# gain=1.0 runs the identical handlePhotometricMode/stats/log path with a
+# byte-identical output payload (verify treats it as a normal gain_global dose).
+mode: gain_global
+input_topic: /alphasense/cam0/image_raw
+output_topic: /fault_injector/image_raw
+start_time_s: 30.0
+end_time_s: 32.0
+gain: 1.0
+saturate_strength: 255.0
+mask_shape: rect
+mask_rel_cx: 0.5
+mask_rel_cy: 0.5
+mask_area_fraction: 0.1
+magnitude_ms: 0.0
+burst_length_frames: 0
+drop_probability: 0.0
+history_lag_frames: 1
+replay_interval_s: 1.0
+seed: 20260819
+drift_hold_after_end: true
+delay_clock: ros
+preserve_order: true
+timer_period_ms: 1.0
+subscriber_queue_size: 200
+publisher_queue_size: 200
+log_every_n: 200
+fault_log_enable: false
+fault_log_path: fault_events.csv
+fault_log_flush_every: 50

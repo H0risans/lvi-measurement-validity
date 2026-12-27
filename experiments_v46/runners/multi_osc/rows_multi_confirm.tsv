@@ -1,0 +1,12 @@
+# seq	kind	dose	rep	tag
+exp14	tosc	1	b1	h_exp14_tosc15_1_b1
+exp14	tosc	1	b2	h_exp14_tosc15_1_b2
+exp14	tosc	2	b2	h_exp14_tosc15_2_b2
+exp14	tosc	1	b3	h_exp14_tosc15_1_b3
+exp14	tosc	2	b3	h_exp14_tosc15_2_b3
+exp14	posc	3	b2	h_exp14_posc15_3_b2
+exp14	posc	6	b2	h_exp14_posc15_6_b2
+exp14	posc	3	b3	h_exp14_posc15_3_b3
+exp14	posc	6	b3	h_exp14_posc15_6_b3
+exp14	sosc	6	b2	h_exp14_sosc15_6_b2
+exp14	sosc	6	b3	h_exp14_sosc15_6_b3

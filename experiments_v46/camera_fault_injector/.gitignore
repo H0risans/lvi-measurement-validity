@@ -1,0 +1,13 @@
+build/
+devel/
+install/
+Log/
+*.bag
+*.db3
+__pycache__/
+*.pyc
+*.o
+*.a
+*.so
+*.exe
+.vscode/

@@ -1,0 +1,10 @@
+exp14	placebo	0.0	b1	h_exp14_placebo_b1
+exp14	lin	1.0	b1	h_exp14_lin_1p0_b1
+exp14	lin	0.3	b1	h_exp14_lin_0p3_b1
+exp14	lin	0.1	b1	h_exp14_lin_0p1_b1
+exp14	rad	1.0	b1	h_exp14_rad_1p0_b1
+exp14	rad	0.3	b1	h_exp14_rad_0p3_b1
+exp14	rad	0.1	b1	h_exp14_rad_0p1_b1
+exp14	rot	1.0	b1	h_exp14_rot_1p0_b1
+exp14	rot	0.3	b1	h_exp14_rot_0p3_b1
+exp14	rot	0.1	b1	h_exp14_rot_0p1_b1
