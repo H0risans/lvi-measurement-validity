@@ -344,7 +344,8 @@ def summarize_cohort(name, root, c_tags, t_tags, gt_t, gt_p, gt_q, meta=None):
         for r in lst:
             wm = r["wm30"]["run"]
             print(
-                f"  [{grp}] {r['tag']:22s} | valid={str(r['valid']):5s} ev={str(r['injection_events']):>3s} n30={r['n_frames_30_45']:3d} "
+                f"  [{grp}] {r['tag']:22s} | valid={str(r['valid']):5s} "
+                f"ev={str(r['injection_events']):>3s} n30={r['n_frames_30_45']:3d} "
                 f"| sigP={wm['sigma_pos_mm']:4.2f}mm lpts={wm['lidar_pts_med']:5.0f} "
                 f"| plac05={r['rpe_placebo_05_mm']:4.2f} APE30={r['ape30_mm']:6.2f}mm S05={r['sturm05_mm']:5.2f}mm "
                 f"| pz={wm['pz_med']:4.2f} d2max={wm['d2_max']:6.1f} drW={wm['dr_white']:4.2f}"
@@ -363,7 +364,10 @@ def summarize_cohort(name, root, c_tags, t_tags, gt_t, gt_p, gt_q, meta=None):
     n_c = len(c_runs)
     if n_c >= 2:
         y_ctrl = [float(abs(cb_c[i, 1] - (cb_c[:, 1].sum() - cb_c[i, 1]) / (n_c - 1))) for i in range(n_c)]
-        yaw_ctrl_mdeg = [float(abs(ca_c[i, 2] - (ca_c[:, 2].sum() - ca_c[i, 2]) / (n_c - 1)) * 1000.0) for i in range(n_c)]
+        yaw_ctrl_mdeg = [
+            float(abs(ca_c[i, 2] - (ca_c[:, 2].sum() - ca_c[i, 2]) / (n_c - 1)) * 1000.0)
+            for i in range(n_c)
+        ]
     else:
         y_ctrl, yaw_ctrl_mdeg = [], []
 
@@ -391,7 +395,10 @@ def summarize_cohort(name, root, c_tags, t_tags, gt_t, gt_p, gt_q, meta=None):
         p_vec_yaw, _ = perm_vector_mean_diff(ca_t[:, 2], ca_c[:, 2])
         p_loo_yaw, _ = perm_inside_loo_diff(ca_t[:, 2], ca_c[:, 2])
         p_ape = perm_scalar_twosided([r["ape30_mm"] for r in t_runs], [r["ape30_mm"] for r in c_runs])
-        p_plac = perm_scalar_twosided([r["rpe_placebo_05_mm"] for r in t_runs], [r["rpe_placebo_05_mm"] for r in c_runs])
+        p_plac = perm_scalar_twosided(
+            [r["rpe_placebo_05_mm"] for r in t_runs],
+            [r["rpe_placebo_05_mm"] for r in c_runs],
+        )
     else:
         p_vec_y = p_loo_y = p_vec_yaw = p_loo_yaw = p_ape = p_plac = float("nan")
 
@@ -440,11 +447,14 @@ def summarize_cohort(name, root, c_tags, t_tags, gt_t, gt_p, gt_q, meta=None):
     print(
         "  -> 1-frame AUROC: "
         + " ".join(f"{k}={f1_auroc[k]:.3f}" for k in f1_keys)
-        + f" | range=[{min(f1_auroc.values()):.3f}, {max(f1_auroc.values()):.3f}] | d2_max(pert/ctrl)={d2_max_pert:.1f}/{d2_max_ctrl:.1f}"
+        + f" | range=[{min(f1_auroc.values()):.3f}, {max(f1_auroc.values()):.3f}]"
+        + f" | d2_max(pert/ctrl)={d2_max_pert:.1f}/{d2_max_ctrl:.1f}"
     )
     print(
-        f"  -> 15s aligned dr_white: ctrl_med={np.median(c_al_white):.2f} vs pert_med={np.median(t_al_white):.2f} (AUROC={run_auroc['dr_white']:.3f}) | "
-        f"Online RunMax AUROC: dr_white={online_rm_white:.3f}, ddp_med={online_rm_ddp:.3f} (self q95={q95_white_self:.2f})"
+        f"  -> 15s aligned dr_white: ctrl_med={np.median(c_al_white):.2f} "
+        f"vs pert_med={np.median(t_al_white):.2f} (AUROC={run_auroc['dr_white']:.3f}) | "
+        f"Online RunMax AUROC: dr_white={online_rm_white:.3f}, "
+        f"ddp_med={online_rm_ddp:.3f} (self q95={q95_white_self:.2f})"
     )
 
     return {
@@ -501,15 +511,69 @@ def main():
     out_json = sys.argv[1] if len(sys.argv) > 1 else "/tmp/weak_lidar_suite.json"
 
     cohorts = [
-        ("nom_1x_6v8", RUNS_H, [f"h_exp14_ctrl_aa_r{i}" for i in range(1, 9)], [f"h_exp14_tosc15_2_b{i}" for i in range(4, 10)], {"group": "cov", "mult": 1.0, "pfn": 1, "dept": 0.02, "beam": 0.05}),
-        ("nom_1x_9v8", RUNS_H, [f"h_exp14_ctrl_aa_r{i}" for i in range(1, 9)], [f"h_exp14_tosc15_2_b{i}" for i in range(1, 10)], {"group": "cov", "mult": 1.0, "pfn": 1, "dept": 0.02, "beam": 0.05}),
-        ("cov_2p5x", RUNS_WC, [f"wc2p5_exp14_ctrl_r{i}" for i in range(1, 5)], [f"wc2p5_exp14_tosc2_b{i}" for i in range(1, 5)], {"group": "cov", "mult": 2.5, "pfn": 1, "dept": 0.05, "beam": 0.125}),
-        ("cov_5x", RUNS_WC, [f"wc_exp14_ctrl_r{i}" for i in range(1, 5)], [f"wc_exp14_tosc2_b{i}" for i in range(1, 5)], {"group": "cov", "mult": 5.0, "pfn": 1, "dept": 0.10, "beam": 0.25}),
-        ("cov_10x", RUNS_WC, [f"wc10_exp14_ctrl_r{i}" for i in range(1, 5)], [f"wc10_exp14_tosc2_b{i}" for i in range(1, 5)], {"group": "cov", "mult": 10.0, "pfn": 1, "dept": 0.20, "beam": 0.50}),
-        ("cov_20x", RUNS_WC, [f"wc20_exp14_ctrl_r{i}" for i in range(1, 5)], [f"wc20_exp14_tosc2_b{i}" for i in range(1, 5)], {"group": "cov", "mult": 20.0, "pfn": 1, "dept": 0.40, "beam": 1.00}),
-        ("sp_pfn2", RUNS_WC, [f"sp2_exp14_ctrl_r{i}" for i in range(1, 5)], [f"sp2_exp14_tosc2_b{i}" for i in range(1, 5)], {"group": "sparsity", "mult": 1.0, "pfn": 2, "dept": 0.02, "beam": 0.05}),
-        ("sp_pfn4", RUNS_WC, [f"sp4_exp14_ctrl_r{i}" for i in range(1, 5)], [f"sp4_exp14_tosc2_b{i}" for i in range(1, 5)], {"group": "sparsity", "mult": 1.0, "pfn": 4, "dept": 0.02, "beam": 0.05}),
-        ("sp_pfn8", RUNS_WC, [f"sp8_exp14_ctrl_r{i}" for i in range(1, 5)], [f"sp8_exp14_tosc2_b{i}" for i in range(1, 5)], {"group": "sparsity", "mult": 1.0, "pfn": 8, "dept": 0.02, "beam": 0.05}),
+        (
+            "nom_1x_6v8",
+            RUNS_H,
+            [f"h_exp14_ctrl_aa_r{i}" for i in range(1, 9)],
+            [f"h_exp14_tosc15_2_b{i}" for i in range(4, 10)],
+            {"group": "cov", "mult": 1.0, "pfn": 1, "dept": 0.02, "beam": 0.05},
+        ),
+        (
+            "nom_1x_9v8",
+            RUNS_H,
+            [f"h_exp14_ctrl_aa_r{i}" for i in range(1, 9)],
+            [f"h_exp14_tosc15_2_b{i}" for i in range(1, 10)],
+            {"group": "cov", "mult": 1.0, "pfn": 1, "dept": 0.02, "beam": 0.05},
+        ),
+        (
+            "cov_2p5x",
+            RUNS_WC,
+            [f"wc2p5_exp14_ctrl_r{i}" for i in range(1, 5)],
+            [f"wc2p5_exp14_tosc2_b{i}" for i in range(1, 5)],
+            {"group": "cov", "mult": 2.5, "pfn": 1, "dept": 0.05, "beam": 0.125},
+        ),
+        (
+            "cov_5x",
+            RUNS_WC,
+            [f"wc_exp14_ctrl_r{i}" for i in range(1, 5)],
+            [f"wc_exp14_tosc2_b{i}" for i in range(1, 5)],
+            {"group": "cov", "mult": 5.0, "pfn": 1, "dept": 0.10, "beam": 0.25},
+        ),
+        (
+            "cov_10x",
+            RUNS_WC,
+            [f"wc10_exp14_ctrl_r{i}" for i in range(1, 5)],
+            [f"wc10_exp14_tosc2_b{i}" for i in range(1, 5)],
+            {"group": "cov", "mult": 10.0, "pfn": 1, "dept": 0.20, "beam": 0.50},
+        ),
+        (
+            "cov_20x",
+            RUNS_WC,
+            [f"wc20_exp14_ctrl_r{i}" for i in range(1, 5)],
+            [f"wc20_exp14_tosc2_b{i}" for i in range(1, 5)],
+            {"group": "cov", "mult": 20.0, "pfn": 1, "dept": 0.40, "beam": 1.00},
+        ),
+        (
+            "sp_pfn2",
+            RUNS_WC,
+            [f"sp2_exp14_ctrl_r{i}" for i in range(1, 5)],
+            [f"sp2_exp14_tosc2_b{i}" for i in range(1, 5)],
+            {"group": "sparsity", "mult": 1.0, "pfn": 2, "dept": 0.02, "beam": 0.05},
+        ),
+        (
+            "sp_pfn4",
+            RUNS_WC,
+            [f"sp4_exp14_ctrl_r{i}" for i in range(1, 5)],
+            [f"sp4_exp14_tosc2_b{i}" for i in range(1, 5)],
+            {"group": "sparsity", "mult": 1.0, "pfn": 4, "dept": 0.02, "beam": 0.05},
+        ),
+        (
+            "sp_pfn8",
+            RUNS_WC,
+            [f"sp8_exp14_ctrl_r{i}" for i in range(1, 5)],
+            [f"sp8_exp14_tosc2_b{i}" for i in range(1, 5)],
+            {"group": "sparsity", "mult": 1.0, "pfn": 8, "dept": 0.02, "beam": 0.05},
+        ),
     ]
 
     results = {}

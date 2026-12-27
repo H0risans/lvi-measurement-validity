@@ -4,7 +4,7 @@
 ### Added
 - **Supplementary Data S1** (supplementary_data_s1/): Supplementary Tables S1–S3 (CSV and Markdown) plus machine-readable derived JSON archives (weak_lidar_full.json, ig8_fig9_data.json, interleaved_audit_summary.json).
 - **Perturbation-Injection Harness & Campaign Runners** (experiments_v46/): ROS 1 C++ camera_fault_injector package, Class B/C sweep runners, two-day interleaved replication (6 vs 8 and Day-2 4 vs 4), and multi-level weak-LiDAR covariance (2.5x, 5x, 10x, 20x) and point-cloud thinning (25%, 12.5%) ablation scripts (eval_weak_lidar_suite.py).
-- **Final Publication Figures & Generators** (igs_v46/): Vector PDFs Figure_1.pdf through Figure_10.pdf and updated Matplotlib scripts matching the *Measurement* (Elsevier) submission.
+- **Final Publication Figures** (igs_v46/): Vector PDFs Figure_1.pdf through Figure_10.pdf matching the *Measurement* (Elsevier) submission.
 
 ### Changed
 - Updated README.md, CITATION.cff, and VERSION to 4.6 with final manuscript title *Silent Coherent Bias Beyond Frame-Level Gating in Tightly Coupled LiDAR–Visual–Inertial Odometry* and Zenodo Concept DOI 10.5281/zenodo.24412390.

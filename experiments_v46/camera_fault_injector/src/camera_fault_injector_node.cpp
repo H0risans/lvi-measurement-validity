@@ -532,7 +532,11 @@ private:
     }
     fault_log_ << " photo_stats_version=" << (photo_stats_enable_ ? 2 : 1)
                << " sat_frac_semantics=legacy_transform_saturated_channels_over_payload_bytes\n";
-    fault_log_ << "seq,t_orig_s,t_rel_s,in_window,action,stamp_out_s,delay_s,due_time_s,random_draw,published,content_source_seq,content_source_stamp_s,content_age_frames,content_age_s,sat_frac,input_sat_frac,output_sat_frac,changed_pixel_frac,mask_pixel_frac,"
+    fault_log_
+        << "seq,t_orig_s,t_rel_s,in_window,action,stamp_out_s,delay_s,due_time_s,"
+        << "random_draw,published,content_source_seq,content_source_stamp_s,"
+        << "content_age_frames,content_age_s,sat_frac,input_sat_frac,"
+        << "output_sat_frac,changed_pixel_frac,mask_pixel_frac,"
               // 以下 8 列是 v2.1 追加列。时间一律写整数纳秒（纪元约 1.65e9 s，
               // 乘 1e9 后仍在 int64 内），避免四位小数打印把 0.3000 与 0.299973
               // 之间的差别抹掉 —— 那正是 V07/D-12 出错的直接原因。

@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24412390.svg)](https://doi.org/10.5281/zenodo.24412390)
 
-Research code, perturbation-injection harness, derived tables (**Supplementary Data S1**), and figure-generation scripts accompanying the *Measurement* (Elsevier) manuscript:
+Research code, perturbation-injection harness, derived tables (**Supplementary Data S1**), and final figures accompanying the *Measurement* (Elsevier) manuscript:
 
 > **Silent Coherent Bias Beyond Frame-Level Gating in Tightly Coupled LiDAR–Visual–Inertial Odometry**  
 > Zihao Cai — Internet of Vehicles Laboratory, Harbin Engineering University (Release `v4.6`)
@@ -23,7 +23,7 @@ This repository implements an event-level stimulus–response metrological proto
 | `supplementary_data_s1/` | **Supplementary Tables S1–S3** (CSV & Markdown) and machine-readable derived JSON archives (`weak_lidar_full.json`, `fig8_fig9_data.json`, `interleaved_audit_summary.json`) |
 | `experiments_v46/camera_fault_injector/` | ROS 1 Noetic C++ image-perturbation injector node (`camera_fault_injector`), launch files, and YAML stimulus configs |
 | `experiments_v46/runners/` | Campaign runners for Class B/C sweeps, two-day interleaved replication (`interleaved/`), and weak-LiDAR covariance/sparsity ablations (`lidar_ablation/`, including `eval_weak_lidar_suite.py`) |
-| `figs_v46/` | Final `v4.6` publication vector PDFs (`Figure_1.pdf`–`Figure_10.pdf`) and Matplotlib generator scripts |
+| `figs_v46/` | Final `v4.6` publication vector PDFs (`Figure_1.pdf`–`Figure_10.pdf`) |
 | `safety_core/` | Pure C++14 decoupled availability state machine, `OutputGate`, and `Supervisor` (unit-tested, no ROS dependency) |
 | `safety_ros/` | ROS 1 Noetic `supervisor_node`, launch files, and synthetic-bag verification tests |
 | `adapters/`, `manifests/`, `data/`, `tools/`, `evidence/` | Archived `v0.3.2-w4c` supervisor adapters, offline W16 equivalence checks, content-replay and output-hold logs |

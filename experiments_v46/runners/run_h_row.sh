@@ -36,7 +36,10 @@ RATE=1
 STABLE_TICKS="${H_STABLE_TICKS:-3}"
 MAX_SETTLE_S="${H_MAX_SETTLE_S:-240}"
 
-SEQ="${SEQ:?set SEQ}"; KIND="${KIND:?set KIND}"; DOSE_DEG="${DOSE_DEG:?set DOSE_DEG}"; REP="${REP:?set REP}"
+SEQ="${SEQ:?set SEQ}"
+KIND="${KIND:?set KIND}"
+DOSE_DEG="${DOSE_DEG:?set DOSE_DEG}"
+REP="${REP:?set REP}"
 TAG="${TAG:-h_${SEQ}_${KIND}_${DOSE_DEG}_${REP}}"
 ROOT="${H_ROOT:-$HOME/experiments/h_20261126/runs}"
 OUT="$ROOT/$TAG"
@@ -138,7 +141,8 @@ cp -- "$CP_CFG" "$CONFIG"
   printf 'bag=%s\nbag_sha256=%s\n' "$BAG" "$(sha256sum "$BAG" | cut -d' ' -f1)"
   printf 'injector_commit=%s\ninjector_bin_sha256=%s\n' "$INJ_COMMIT" "$INJ_BIN_SHA"
   printf 'fault_cfg=%s\nfault_cfg_sha256=%s\n' "$INJ_CFG" "$INJ_CFG_SHA"
-  printf 'fault_window=%s\n' "$(grep -h '^start_time_s:\|^end_time_s:\|^mode:\|^blur_dose_deg:\|^blur_samples:\|^select_stride:\|^select_phase:' "$OUT/applied_fault.yaml" | tr '\n' ' ')"
+  fault_fields="^start_time_s:|^end_time_s:|^mode:|^blur_dose_deg:|^blur_samples:|^select_stride:|^select_phase:"
+  printf 'fault_window=%s\n' "$(grep -hE "$fault_fields" "$OUT/applied_fault.yaml" | tr '\n' ' ')"
   printf 'safety=instrument\n'
   printf 'safety_csv=%s\n' "$OUT/safety_risk.csv"
   printf 'pre_load1=%s\n' "$(cut -d' ' -f1 /proc/loadavg)"
@@ -165,11 +169,19 @@ PLAY_T1=$(date +%s)
 echo "[$TAG] play wall seconds: $((PLAY_T1 - PLAY_T0))" >> "$OUT/play.log"
 
 traj_in="$LOG_ROOT/result/$TAG.txt"
-prev=-1; cur=0; stable=0; waited=0; settled=0
+prev=-1
+cur=0
+stable=0
+waited=0
+settled=0
 while [ "$waited" -lt "$MAX_SETTLE_S" ]; do
   cur=0
   [ -s "$traj_in" ] && cur=$(stat -c %s "$traj_in")
-  if [ "$cur" = "$prev" ] && [ "$cur" != 0 ]; then stable=$((stable + 1)); else stable=0; fi
+  if [ "$cur" = "$prev" ] && [ "$cur" != 0 ]; then
+    stable=$((stable + 1))
+  else
+    stable=0
+  fi
   [ "$stable" -ge "$STABLE_TICKS" ] && { settled=1; break; }
   prev=$cur
   sleep 5
@@ -235,7 +247,9 @@ srows=0
   printf 'end_utc=%s\n' "$(date -u +%FT%TZ)"
 } >> "$OUT/env_pre.txt"
 
-python3 - "$OUT" "$SEQ" "$KIND" "$DOSE_DEG" "$REP" "$TAG" "$rows" "$vrows" "$erows" "$settle_timeout" "$ev_n" "$MODE" "$SAMPLES" <<'PY'
+python3 - "$OUT" "$SEQ" "$KIND" "$DOSE_DEG" "$REP" "$TAG" \
+  "$rows" "$vrows" "$erows" "$settle_timeout" "$ev_n" \
+  "$MODE" "$SAMPLES" <<'PY'
 import json, os, sys
 out, seq, kind, dose, rep, tag, rows, vrows, erows, settle, evn, mode, samples = sys.argv[1:]
 kv = {}

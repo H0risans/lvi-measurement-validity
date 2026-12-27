@@ -35,7 +35,10 @@ RATE=1
 STABLE_TICKS="${H_STABLE_TICKS:-3}"
 MAX_SETTLE_S="${H_MAX_SETTLE_S:-240}"
 
-SEQ="${SEQ:?set SEQ}"; KIND="${KIND:?set KIND}"; DOSE_DEG="${DOSE_DEG:?set DOSE_DEG}"; REP="${REP:?set REP}"
+SEQ="${SEQ:?set SEQ}"
+KIND="${KIND:?set KIND}"
+DOSE_DEG="${DOSE_DEG:?set DOSE_DEG}"
+REP="${REP:?set REP}"
 TAG="${TAG:-h_${SEQ}_${KIND}_${DOSE_DEG}_${REP}}"
 ROOT="${H_ROOT:-$HOME/experiments/h_20261126/runs}"
 OUT="$ROOT/$TAG"
@@ -186,11 +189,19 @@ PLAY_T1=$(date +%s)
 echo "[$TAG] play wall seconds: $((PLAY_T1 - PLAY_T0))" >> "$OUT/play.log"
 
 traj_in="$LOG_ROOT/result/$TAG.txt"
-prev=-1; cur=0; stable=0; waited=0; settled=0
+prev=-1
+cur=0
+stable=0
+waited=0
+settled=0
 while [ "$waited" -lt "$MAX_SETTLE_S" ]; do
   cur=0
   [ -s "$traj_in" ] && cur=$(stat -c %s "$traj_in")
-  if [ "$cur" = "$prev" ] && [ "$cur" != 0 ]; then stable=$((stable + 1)); else stable=0; fi
+  if [ "$cur" = "$prev" ] && [ "$cur" != 0 ]; then
+    stable=$((stable + 1))
+  else
+    stable=0
+  fi
   [ "$stable" -ge "$STABLE_TICKS" ] && { settled=1; break; }
   prev=$cur
   sleep 5
@@ -256,7 +267,9 @@ srows=0
   printf 'end_utc=%s\n' "$(date -u +%FT%TZ)"
 } >> "$OUT/env_pre.txt"
 
-python3 - "$OUT" "$SEQ" "$KIND" "$DOSE_DEG" "$REP" "$TAG" "$rows" "$vrows" "$erows" "$settle_timeout" "$ev_n" "$MODE" "$PARAM" "$PARAM_VALUE" "$FOG_DIR" <<'PY'
+python3 - "$OUT" "$SEQ" "$KIND" "$DOSE_DEG" "$REP" "$TAG" \
+  "$rows" "$vrows" "$erows" "$settle_timeout" "$ev_n" \
+  "$MODE" "$PARAM" "$PARAM_VALUE" "$FOG_DIR" <<'PY'
 import json, os, sys
 out, seq, kind, dose, rep, tag, rows, vrows, erows, settle, evn, mode, param, pval = sys.argv[1:]
 kv = {}

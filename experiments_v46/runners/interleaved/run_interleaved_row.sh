@@ -35,7 +35,10 @@ RATE=1
 STABLE_TICKS="${H_STABLE_TICKS:-3}"
 MAX_SETTLE_S="${H_MAX_SETTLE_S:-240}"
 
-SEQ="${SEQ:?set SEQ}"; KIND="${KIND:?set KIND}"; DOSE_DEG="${DOSE_DEG:?set DOSE_DEG}"; REP="${REP:?set REP}"
+SEQ="${SEQ:?set SEQ}"
+KIND="${KIND:?set KIND}"
+DOSE_DEG="${DOSE_DEG:?set DOSE_DEG}"
+REP="${REP:?set REP}"
 TAG="${TAG:-h_${SEQ}_${KIND}_${DOSE_DEG}_${REP}}"
 ROOT="${H_ROOT:-$HOME/experiments/h_20261126/runs}"
 OUT="$ROOT/$TAG"
@@ -196,7 +199,11 @@ cp -- "$CP_CFG" "$CONFIG"
     "$(awk '/^snow_blob_radius:/{print $2}' "$OUT/applied_fault.yaml")" \
     "$(awk '/^snow_blob_flakes:/{print $2}' "$OUT/applied_fault.yaml")" \
     "$(awk '/^snow_blob_haze:/{print $2}' "$OUT/applied_fault.yaml")"
-  printf 'fault_window=%s\n' "$(grep -h '^start_time_s:\|^end_time_s:\|^mode:\|^fog_beta:\|^fog_airlight:\|^fog_direction:\|^gaussian_sigma:\|^translation_dx:\|^snow_blob_radius:\|^snow_blob_flakes:\|^snow_blob_haze:\|^snow_blob_seed:\|^select_stride:\|^select_phase:' "$OUT/applied_fault.yaml" | tr '\n' ' ')"
+  fault_fields="^start_time_s:|^end_time_s:|^mode:|^fog_beta:|^fog_airlight:|^fog_direction:"
+  fault_fields="${fault_fields}|^gaussian_sigma:|^translation_dx:|^snow_blob_radius:"
+  fault_fields="${fault_fields}|^snow_blob_flakes:|^snow_blob_haze:|^snow_blob_seed:"
+  fault_fields="${fault_fields}|^select_stride:|^select_phase:"
+  printf 'fault_window=%s\n' "$(grep -hE "$fault_fields" "$OUT/applied_fault.yaml" | tr '\n' ' ')"
   printf 'safety=instrument\n'
   printf 'safety_csv=%s\n' "$OUT/safety_risk.csv"
   printf 'pre_load1=%s\n' "$(cut -d' ' -f1 /proc/loadavg)"
@@ -223,11 +230,19 @@ PLAY_T1=$(date +%s)
 echo "[$TAG] play wall seconds: $((PLAY_T1 - PLAY_T0))" >> "$OUT/play.log"
 
 traj_in="$LOG_ROOT/result/$TAG.txt"
-prev=-1; cur=0; stable=0; waited=0; settled=0
+prev=-1
+cur=0
+stable=0
+waited=0
+settled=0
 while [ "$waited" -lt "$MAX_SETTLE_S" ]; do
   cur=0
   [ -s "$traj_in" ] && cur=$(stat -c %s "$traj_in")
-  if [ "$cur" = "$prev" ] && [ "$cur" != 0 ]; then stable=$((stable + 1)); else stable=0; fi
+  if [ "$cur" = "$prev" ] && [ "$cur" != 0 ]; then
+    stable=$((stable + 1))
+  else
+    stable=0
+  fi
   [ "$stable" -ge "$STABLE_TICKS" ] && { settled=1; break; }
   prev=$cur
   sleep 5
@@ -256,7 +271,11 @@ import csv, json, os, sys
 out, kind, param, pval, fogdir = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
 act = {"fog_p": "fog_depth", "fog_i": "fog_depth",
        "gauss": "gaussian_blur", "trans": "translation",
-       "fused": "fused_content", "snow": "snow_blob", "zoom": "zoom_ramp", "zoomc": "zoom_ramp", "zosc": "zoom_ramp", "tosc": "trans_ramp", "sosc": "shear_osc2s", "posc": "parallax_osc2s", "iosc": "illum_osc2s", "ctrl": "pass", "tramp": "trans_ramp"}[kind]
+       "fused": "fused_content", "snow": "snow_blob",
+       "zoom": "zoom_ramp", "zoomc": "zoom_ramp", "zosc": "zoom_ramp",
+       "tosc": "trans_ramp", "sosc": "shear_osc2s",
+       "posc": "parallax_osc2s", "iosc": "illum_osc2s",
+       "ctrl": "pass", "tramp": "trans_ramp"}[kind]
 ev = []
 path = os.path.join(out, "fault_events.csv")
 if os.path.exists(path):
@@ -295,7 +314,9 @@ srows=0
   printf 'end_utc=%s\n' "$(date -u +%FT%TZ)"
 } >> "$OUT/env_pre.txt"
 
-python3 - "$OUT" "$SEQ" "$KIND" "$DOSE_DEG" "$REP" "$TAG" "$rows" "$vrows" "$erows" "$settle_timeout" "$ev_n" "$MODE" "$PARAM" "$PARAM_VALUE" "$FOG_DIR" <<'PY'
+python3 - "$OUT" "$SEQ" "$KIND" "$DOSE_DEG" "$REP" "$TAG" \
+  "$rows" "$vrows" "$erows" "$settle_timeout" "$ev_n" \
+  "$MODE" "$PARAM" "$PARAM_VALUE" "$FOG_DIR" <<'PY'
 import json, os, sys
 out, seq, kind, dose, rep, tag, rows, vrows, erows, settle, evn, mode, param, pval, fogdir = sys.argv[1:]
 kv = {}
