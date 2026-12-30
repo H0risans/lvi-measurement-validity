@@ -11,7 +11,7 @@ authors:
   - family-names: "Cai"
     given-names: "Zihao"
     orcid: "https://orcid.org/0009-0004-2361-9241"
-    affiliation: "Internet of Vehicles Laboratory, College of Information and Communication Engineering, Harbin Engineering University, Harbin 150001, China"
+    affiliation: "Intelligent Perception and Swarm Intelligence Computing Innovation Research Center, Heilongjiang Province Key Laboratory (International Cooperation), College of Information and Communication Engineering, Harbin Engineering University, Harbin 150001, China"
 keywords:
   - LiDAR-visual-inertial odometry
   - FAST-LIVO2

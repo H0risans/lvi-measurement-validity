@@ -5,7 +5,7 @@
 Research code, perturbation-injection harness, derived tables (**Supplementary Data S1**), and final figures accompanying the *Measurement* (Elsevier) manuscript:
 
 > **Silent Coherent Bias Beyond Frame-Level Gating in Tightly Coupled LiDAR–Visual–Inertial Odometry**  
-> Zihao Cai — Internet of Vehicles Laboratory, Harbin Engineering University (Release `v4.6`)
+> Zihao Cai — Intelligent Perception and Swarm Intelligence Computing Innovation Research Center, Heilongjiang Province Key Laboratory (International Cooperation), College of Information and Communication Engineering, Harbin Engineering University (Release `v4.6`)
 
 ## Key Contributions & Release `v4.6` Scope
 
